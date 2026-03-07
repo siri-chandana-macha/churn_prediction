@@ -1,5 +1,4 @@
 
-
 #  Churn Prediction
 
 **Dataset:**
@@ -50,20 +49,8 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-## Project Structure
 
-```
-churn_prediction
-│
-├── churn_data.csv
-├── eda_analysis.ipynb
-├── model.pkl
-├── columns.pkl
-├── app.py
-├── requirements.txt
-└── README.md
-```
 
 ## Deployed Streamlit App
-
+https://churnprediction-7djfymatwwpd94jew5tteh.streamlit.app/
 
