@@ -1,51 +1,77 @@
-# import libraries
+# ================= IMPORT LIBRARIES =================
+
 import pickle
 import streamlit as st
 import pandas as pd
 
-# page config
+# ================= PAGE CONFIG =================
+
 st.set_page_config(
     page_title="Customer Churn Prediction",
     page_icon="churn_logo.jpeg"
 )
 
-# load model
-with open("model.pkl","rb") as file:
+# ================= LOAD MODEL =================
+
+with open("logistic_model.pkl","rb") as file:
     model = pickle.load(file)
 
 # load training columns
 with open("columns.pkl","rb") as file:
     model_columns = pickle.load(file)
 
-# dataset for dropdown options
-df = pd.read_csv("churn_data.csv")
+# ================= SIDEBAR =================
 
-# sidebar
 with st.sidebar:
     st.title("Customer Churn Prediction")
     st.write("Predict whether a telecom customer will churn or stay.")
     st.image("churn_logo.jpeg", width=220)
 
-# title
-st.title("Customer Churn Prediction System")
+# ================= TITLE =================
 
-# ================= INPUTS =================
+st.markdown(
+    "<h1 style='text-align: center;'>Customer Churn Prediction</h1>",
+    unsafe_allow_html=True
+)
 
-gender = st.selectbox("Gender", df["gender"].unique())
+st.markdown(
+    "<h4 style='text-align: center;'>Predict whether a customer will churn or stay</h4>",
+    unsafe_allow_html=True
+)
 
-senior = st.selectbox("Senior Citizen", [0,1])
+st.write("")
 
-tenure = st.slider("Tenure (Months)", 0,72)
+# ================= INPUT SECTION =================
 
-contract = st.selectbox("Contract Type", df["Contract"].unique())
+col1, col2 = st.columns(2)
 
-internet = st.selectbox("Internet Service", df["InternetService"].unique())
+with col1:
 
-monthly = st.number_input("Monthly Charges", min_value=100)
+    gender = st.radio("Gender", ["Female","Male"])
 
-total = st.number_input("Total Charges", min_value=0.0)
+    senior = st.radio("Senior Citizen", ["No","Yes"])
+
+    tenure = st.slider("Tenure (Months)",0,72)
+
+with col2:
+
+    contract = st.selectbox(
+        "Contract Type",
+        ["Month-to-month","One year","Two year"]
+    )
+
+    internet = st.selectbox(
+        "Internet Service",
+        ["DSL","Fiber optic","No"]
+    )
+
+    monthly = st.number_input("Monthly Charges",min_value=0.0)
+
+    total = st.number_input("Total Charges",min_value=0.0)
 
 # ================= INPUT DATA =================
+
+senior = 1 if senior=="Yes" else 0
 
 input_dict = {
     "gender": gender,
@@ -59,21 +85,27 @@ input_dict = {
 
 input_df = pd.DataFrame([input_dict])
 
-# encoding
+# ================= ENCODING =================
+
 input_df = pd.get_dummies(input_df)
 
-# align with training columns
+# match training columns
 input_df = input_df.reindex(columns=model_columns, fill_value=0)
 
-# ================= BUTTON =================
+# ================= CENTER BUTTON =================
 
-col1, col2 = st.columns([1,2])
+c1, c2, c3 = st.columns([1,2,1])
 
-if col2.button("🔍 Predict Churn"):
+with c2:
+    predict = st.button("🔍 Predict Churn")
 
-    prediction = model.predict(input_df)[0]
+# ================= PREDICTION =================
 
-    if int(prediction) == 1:
+if predict:
+
+    prediction = model.predict(input_df)
+
+    if prediction[0] == 1:
         st.error("⚠ Customer is likely to CHURN")
     else:
         st.success("✅ Customer will stay with the company")
